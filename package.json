@@ -1,0 +1,26 @@
+{
+  "name": "lab5-graphql",
+  "version": "1.0.0",
+  "private": true,
+  "description": "СПП, лабораторная работа №5: клиент-серверное приложение на GraphQL",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c yellow,cyan \"npm:dev:server\" \"npm:dev:client\"",
+    "backend": "npm run dev:server",
+    "dev:server": "npm run dev -w @lab5/server",
+    "dev:client": "npm run dev -w @lab5/client",
+    "collect": "npm run collect -w @lab5/server",
+    "typecheck": "tsc -p shared && tsc -p server && tsc -p client",
+    "build:client": "npm run build -w @lab5/client"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "concurrently": "^9.2.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
+}

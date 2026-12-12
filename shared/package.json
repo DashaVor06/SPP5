@@ -1,0 +1,10 @@
+{
+  "name": "@lab5/shared",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/index.ts",
+  "dependencies": {
+    "graphql": "^16.11.0",
+    "lru-cache": "^11.1.0"
+  }
+}

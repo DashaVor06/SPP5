@@ -1,0 +1,327 @@
+# Единая GraphQL-схема приложения «Медиа-атлас».
+# Один сервер обслуживает все три предметные области (страны, сериалы, университеты)
+# и их связи: сериал → страна → университеты → сериалы этой страны и т. д.
+
+type Query {
+  "Список стран с поиском, фильтрацией, сортировкой и пагинацией."
+  countries(
+    search: String
+    filter: CountryFilter
+    sort: CountrySort
+    page: Int = 1
+    pageSize: Int = 20
+  ): CountryPage!
+  country(code: ID!): Country
+  regions: [Region!]!
+  incomeLevels: [IncomeLevel!]!
+
+  "Каталог сериалов: полнотекстовый поиск, фильтры, сортировка, пагинация."
+  shows(search: String, filter: ShowFilter, sort: ShowSort, page: Int = 1, pageSize: Int = 20): ShowPage!
+  show(id: ID!): Show
+  "Значения для построения фильтров (жанры, статусы, типы, языки) с количеством."
+  showFacets: ShowFacets!
+  latestReviews(limit: Int = 10): [Review!]!
+
+  "Каталог университетов: поиск, фильтры, сортировка, пагинация."
+  universities(
+    search: String
+    filter: UniversityFilter
+    sort: UniversitySort
+    page: Int = 1
+    pageSize: Int = 20
+  ): UniversityPage!
+  university(id: ID!): University
+  universityFacets: UniversityFacets!
+}
+
+type Mutation {
+  "Запускает повторный сбор данных из World Bank API."
+  resyncCountries: Boolean!
+  "Запускает повторный сбор данных из TVMaze API."
+  resyncShows: Boolean!
+  "Запускает повторный сбор данных из Hipolabs Universities API."
+  resyncUniversities: Boolean!
+
+  addReview(input: AddReviewInput!): Review!
+  deleteReview(id: ID!): Boolean!
+  toggleFavorite(showId: ID!): Show!
+}
+
+type Subscription {
+  "Новые отзывы (все или для конкретного сериала)."
+  reviewAdded(showId: ID): Review!
+}
+
+"Страна (источник — World Bank). Связана с сериалами и университетами по коду ISO 3166-1 alpha-2."
+type Country {
+  "ISO 3166-1 alpha-2"
+  code: ID!
+  iso3: String!
+  name: String!
+  capital: String
+  region: Region!
+  incomeLevel: IncomeLevel!
+  lendingType: String
+  location: GeoPoint
+  indicators: Indicators!
+  "Страны того же региона и уровня дохода."
+  similarCountries(limit: Int = 5): [Country!]!
+
+  "Сериалы, снятые в этой стране."
+  shows(search: String, filter: ShowFilter, sort: ShowSort, page: Int = 1, pageSize: Int = 10): ShowPage!
+  showCount: Int!
+  "Самые частые жанры сериалов страны."
+  topGenres(limit: Int = 3): [FacetValue!]!
+
+  "Университеты страны."
+  universities(
+    search: String
+    filter: UniversityFilter
+    sort: UniversitySort
+    page: Int = 1
+    pageSize: Int = 10
+  ): UniversityPage!
+  universityCount: Int!
+}
+
+type Region {
+  id: ID!
+  name: String!
+  countryCount: Int!
+  totalPopulation: Float
+  countries(sort: CountrySort, page: Int = 1, pageSize: Int = 20): CountryPage!
+}
+
+type IncomeLevel {
+  id: ID!
+  name: String!
+  countryCount: Int!
+}
+
+type GeoPoint {
+  latitude: Float!
+  longitude: Float!
+}
+
+"Показатели World Bank (последнее доступное значение)."
+type Indicators {
+  population: Float
+  gdpPerCapita: Float
+  lifeExpectancy: Float
+  internetUsersPercent: Float
+  areaKm2: Float
+  populationDensity: Float
+  year: Int
+}
+
+input CountryFilter {
+  regionIds: [ID!]
+  incomeLevelIds: [ID!]
+  minPopulation: Float
+  maxPopulation: Float
+  minGdpPerCapita: Float
+  maxGdpPerCapita: Float
+  minLifeExpectancy: Float
+}
+
+enum CountrySortField {
+  NAME
+  POPULATION
+  GDP_PER_CAPITA
+  LIFE_EXPECTANCY
+  AREA
+  INTERNET_USERS
+}
+
+input CountrySort {
+  field: CountrySortField! = NAME
+  direction: SortDirection! = ASC
+}
+
+type CountryPage {
+  items: [Country!]!
+  pageInfo: PageInfo!
+}
+
+"Сериал (источник — TVMaze)."
+type Show {
+  id: ID!
+  name: String!
+  type: String
+  language: String
+  genres: [String!]!
+  status: String
+  runtime: Int
+  premiered: String
+  ended: String
+  year: Int
+  rating: Float
+  "Популярность (weight по версии TVMaze, 0–100)."
+  popularity: Int
+  officialSite: String
+  imageUrl: String
+  summary(maxLength: Int): String
+  imdbId: String
+  schedule: Schedule!
+  network: Network
+  "Страна производства (канал вещания)."
+  country: Country
+  isFavorite: Boolean!
+  reviews(page: Int = 1, pageSize: Int = 10): ReviewPage!
+  reviewStats: ReviewStats!
+  "Похожие сериалы: тот же основной жанр, сортировка по рейтингу."
+  similar(limit: Int = 5): [Show!]!
+}
+
+type Schedule {
+  time: String
+  days: [String!]!
+}
+
+enum NetworkKind {
+  TV
+  WEB
+}
+
+type Network {
+  id: ID!
+  name: String!
+  kind: NetworkKind!
+  country: Country
+  showCount: Int!
+}
+
+type Review {
+  id: ID!
+  show: Show!
+  author: String!
+  text: String!
+  score: Int!
+  createdAt: String!
+}
+
+type ReviewPage {
+  items: [Review!]!
+  pageInfo: PageInfo!
+}
+
+type ReviewStats {
+  count: Int!
+  averageScore: Float
+}
+
+type ShowFacets {
+  total: Int!
+  genres: [FacetValue!]!
+  statuses: [FacetValue!]!
+  types: [FacetValue!]!
+  languages: [FacetValue!]!
+}
+
+input AddReviewInput {
+  showId: ID!
+  author: String!
+  text: String!
+  "Оценка от 1 до 10"
+  score: Int!
+}
+
+input ShowFilter {
+  genres: [String!]
+  statuses: [String!]
+  types: [String!]
+  languages: [String!]
+  countryCodes: [ID!]
+  networkKind: NetworkKind
+  minRating: Float
+  maxRating: Float
+  yearFrom: Int
+  yearTo: Int
+  favoritesOnly: Boolean
+}
+
+enum ShowSortField {
+  NAME
+  RATING
+  PREMIERED
+  RUNTIME
+  POPULARITY
+}
+
+input ShowSort {
+  field: ShowSortField! = POPULARITY
+  direction: SortDirection! = DESC
+}
+
+type ShowPage {
+  items: [Show!]!
+  pageInfo: PageInfo!
+}
+
+"Университет (источник — Hipolabs Universities API)."
+type University {
+  id: ID!
+  name: String!
+  countryCode: String!
+  countryName: String!
+  stateProvince: String
+  domains: [String!]!
+  webPages: [String!]!
+  primaryDomain: String
+  "Доменная зона основного домена (edu, uk, de, ...)."
+  domainZone: String
+  "Страна, в которой находится университет."
+  country: Country
+  "Другие университеты той же страны."
+  sameCountry(limit: Int = 5): [University!]!
+}
+
+type UniversityFacets {
+  total: Int!
+  countries: [FacetValue!]!
+  domainZones: [FacetValue!]!
+}
+
+input UniversityFilter {
+  countryCodes: [ID!]
+  domainZones: [String!]
+  hasStateProvince: Boolean
+  stateProvince: String
+}
+
+enum UniversitySortField {
+  NAME
+  COUNTRY
+  DOMAIN
+}
+
+input UniversitySort {
+  field: UniversitySortField! = NAME
+  direction: SortDirection! = ASC
+}
+
+type UniversityPage {
+  items: [University!]!
+  pageInfo: PageInfo!
+}
+
+enum SortDirection {
+  ASC
+  DESC
+}
+
+"Метаданные страницы результатов (offset-пагинация)."
+type PageInfo {
+  page: Int!
+  pageSize: Int!
+  totalCount: Int!
+  totalPages: Int!
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+}
+
+"Значение фасета (для построения фильтров) и количество записей с ним."
+type FacetValue {
+  value: String!
+  count: Int!
+}
