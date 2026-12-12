@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Лабораторная работа №5 — документация</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 18mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.5; color: #1c2230; margin: 0; }
+  h1 { font-size: 22pt; margin: 0 0 6px; color: #2d2a7a; }
+  h2 { font-size: 15pt; color: #2d2a7a; border-bottom: 2px solid #c9c6f5; padding-bottom: 4px; margin: 26px 0 10px; break-after: avoid; }
+  h3 { font-size: 12pt; margin: 16px 0 6px; color: #3a3790; break-after: avoid; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0; padding-left: 22px; }
+  li { margin: 2px 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: 9pt; background: #f0f1f7; padding: 1px 4px; border-radius: 3px; }
+  pre { font-family: Consolas, monospace; font-size: 8.6pt; line-height: 1.4; background: #f5f6fb; border: 1px solid #dde0ee; border-left: 3px solid #6d67e4; border-radius: 4px; padding: 8px 10px; white-space: pre-wrap; break-inside: avoid; margin: 8px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 9.6pt; break-inside: auto; }
+  th, td { border: 1px solid #d6d9e6; padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: #eceafd; color: #2d2a7a; }
+  tr { break-inside: avoid; }
+  .cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; text-align: center; break-after: page; }
+  .cover .sub { font-size: 13pt; color: #555c70; margin-top: 8px; }
+  .cover .tags { margin-top: 30px; font-size: 10pt; color: #4f46e5; }
+  .cover .badge { display: inline-block; border: 1px solid #c9c6f5; border-radius: 14px; padding: 3px 12px; margin: 3px; }
+  .note { background: #fff8e6; border: 1px solid #f1d68a; border-radius: 5px; padding: 8px 10px; margin: 8px 0; break-inside: avoid; }
+  .tip { background: #eaf7f0; border: 1px solid #a9dcc0; border-radius: 5px; padding: 8px 10px; margin: 8px 0; break-inside: avoid; }
+  .toc ol { columns: 2; column-gap: 30px; }
+  .page-break { break-before: page; }
+  .figure { text-align: center; margin: 10px 0; break-inside: avoid; }
+  .caption { font-size: 9pt; color: #555c70; margin-top: 4px; }
+  .qa dt { font-weight: 600; margin-top: 8px; color: #2d2a7a; }
+  .qa dd { margin: 2px 0 6px 0; }
+  .muted { color: #6b7385; }
+</style>
+</head>
+<body>
+
+<!-- ===================== Титул ===================== -->
+<section class="cover">
+  <div class="muted">Современные платформы программирования · 2 семестр</div>
+  <h1 style="font-size:28pt;margin-top:14px">Лабораторная работа №5</h1>
+  <div class="sub">Клиент-серверное приложение на GraphQL<br>«Медиа-атлас»: сериалы, университеты и страны мира</div>
+  <div class="tags">
+    <span class="badge">GraphQL · Apollo Server</span>
+    <span class="badge">Node.js 24 · TypeScript</span>
+    <span class="badge">React 19 · Apollo Client 4</span>
+    <span class="badge">SQLite + FTS5</span>
+    <span class="badge">OpenTelemetry · Jaeger</span>
+    <span class="badge">Prometheus · Grafana</span>
+  </div>
+  <p class="muted" style="margin-top:40px">Документация к проекту: что сделано, как это устроено и как запустить</p>
+</section>
+
+<!-- ===================== Оглавление ===================== -->
+<section class="toc">
+  <h2>Содержание</h2>
+  <ol>
+    <li>Задание</li>
+    <li>Что получилось — коротко</li>
+    <li>Основные понятия простыми словами</li>
+    <li>Архитектура приложения</li>
+    <li>Источники данных и их сбор</li>
+    <li>GraphQL-схема</li>
+    <li>Типы операций и вложенность</li>
+    <li>Фильтрация, сортировка, поиск, пагинация</li>
+    <li>Производительность</li>
+    <li>Отказоустойчивость</li>
+    <li>Контроль нагрузки</li>
+    <li>Мониторинг и трассировка</li>
+    <li>Клиентское приложение</li>
+    <li>Установка и запуск</li>
+    <li>Сценарий демонстрации</li>
+    <li>Структура проекта</li>
+    <li>Результаты проверки</li>
+    <li>Вопросы на защите</li>
+  </ol>
+</section>
+
+<!-- ===================== 1 ===================== -->
+<h2>1. Задание</h2>
+<p>Разработать клиент-серверное приложение. Требования:</p>
+<ol>
+  <li>Взаимодействие backend и frontend только через GraphQL.</li>
+  <li>Автоматизированный сбор данных минимум из 3 источников. Большой объём (не менее 10 000 записей) и разнообразие данных.</li>
+  <li>Различные типы операций. Несколько уровней вложенности, динамическое формирование.</li>
+  <li>Фильтрация, сортировка, поиск и пагинация.</li>
+  <li>Высокая производительность и отказоустойчивость.</li>
+</ol>
+<p>Дополнительно (на 8–10 баллов):</p>
+<ol>
+  <li>Контроль нагрузки, мониторинг и трассировка.</li>
+</ol>
+
+<!-- ===================== 2 ===================== -->
+<h2>2. Что получилось — коротко</h2>
+<p><b>«Медиа-атлас»</b> — веб-приложение, в котором можно искать и смотреть сериалы, университеты и страны, переходя между ними по связям: сериал → страна, где его сняли → университеты этой страны → другие сериалы этой страны и так далее.</p>
+<table>
+  <tr><th style="width:32%">Требование</th><th>Как выполнено</th></tr>
+  <tr><td>1. Только GraphQL</td><td>Клиент отправляет запросы и мутации на GraphQL-сервер, подписки получает по WebSocket тоже в формате GraphQL. REST-эндпоинтов для клиента нет.</td></tr>
+  <tr><td>2. 3 источника, ≥ 10 000 записей</td><td>World Bank API (217 стран + 5 показателей), TVMaze API (≈ 11 700 сериалов), Hipolabs Universities API (≈ 10 250 университетов). <b>Итого ≈ 22 200 записей.</b> Сбор запускается сам.</td></tr>
+  <tr><td>3. Типы операций, вложенность, динамика</td><td>Query, Mutation и Subscription. Вложенность 4–5 уровней: сериал → страна → университеты → сериалы страны. Запрос списка сериалов собирается на лету из полей, которые выбрал пользователь; директивы <code>@include</code>.</td></tr>
+  <tr><td>4. Фильтры, сортировка, поиск, пагинация</td><td>Полнотекстовый поиск, десятки фильтров, сортировка по любому полю, постраничный вывод (в том числе у вложенных списков).</td></tr>
+  <tr><td>5. Производительность и отказоустойчивость</td><td>Индексы, кэш, DataLoader; повторы запросов, таймауты, circuit breaker; работа на старых данных при недоступном источнике.</td></tr>
+  <tr><td>Доп. 1. Нагрузка, мониторинг, трассировка</td><td>Ограничения частоты, параллельности, глубины и сложности запросов. Метрики Prometheus + дашборд Grafana. Трассы OpenTelemetry → Jaeger.</td></tr>
+</table>
+
+<!-- ===================== 3 ===================== -->
+<h2>3. Основные понятия простыми словами</h2>
+<table>
+  <tr><th style="width:24%">Термин</th><th>Что это</th></tr>
+  <tr><td><b>GraphQL</b></td><td>Язык запросов к API. Клиент сам описывает, какие поля ему нужны, и получает ровно их — одним запросом, даже если данные связаны между собой.</td></tr>
+  <tr><td><b>Схема (schema)</b></td><td>Описание всех типов данных и операций API. Например, тип <code>Show</code> с полями <code>name</code>, <code>rating</code>, <code>country</code>.</td></tr>
+  <tr><td><b>Query / Mutation / Subscription</b></td><td>Три вида операций: чтение данных, изменение данных и подписка на события (сервер сам присылает обновления).</td></tr>
+  <tr><td><b>Резолвер</b></td><td>Функция на сервере, которая вычисляет значение конкретного поля. Например, поле <code>country</code> у сериала берёт код страны и достаёт запись страны из таблицы стран.</td></tr>
+  <tr><td><b>Каталог (модуль)</b></td><td>Часть приложения со своими данными и своим внешним источником: страны, сериалы, университеты. В коде это отдельные папки в <code>server/src/modules</code>.</td></tr>
+  <tr><td><b>DataLoader</b></td><td>Помощник, который собирает много одинаковых запросов к базе в один (вместо 100 запросов «найди страну X» — один «найди страны X1…X100»).</td></tr>
+  <tr><td><b>FTS5</b></td><td>Полнотекстовый индекс SQLite: ищет по словам и их началу, а не перебором <code>LIKE '%…%'</code>.</td></tr>
+  <tr><td><b>Circuit breaker</b></td><td>«Предохранитель»: если внешний сервис много раз подряд не отвечает, запросы к нему на время прекращаются и сразу возвращается ошибка, чтобы не ждать таймаутов.</td></tr>
+  <tr><td><b>Трасса (trace)</b></td><td>Запись пути одного запроса с временем каждого шага: HTTP-запрос, резолверы, обращения к внешним API. Позволяет понять, где запрос «тормозил».</td></tr>
+  <tr><td><b>Метрики</b></td><td>Числовые показатели работы сервера: сколько запросов, сколько ошибок, сколько миллисекунд в среднем и т. д.</td></tr>
+</table>
+
+<!-- ===================== 4 ===================== -->
+<h2 class="page-break">4. Архитектура приложения</h2>
+<div class="figure">
+<svg width="640" height="390" viewBox="0 0 640 390" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="12">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a8f9e"/></marker>
+  </defs>
+  <rect x="30" y="10" width="300" height="54" rx="8" fill="#eceafd" stroke="#4f46e5"/>
+  <text x="180" y="32" text-anchor="middle" font-weight="600">Клиент: React + Apollo Client</text>
+  <text x="180" y="50" text-anchor="middle" fill="#555">браузер, http://localhost:5173</text>
+  <line x1="130" y1="64" x2="130" y2="118" stroke="#4f46e5" marker-end="url(#a)"/>
+  <text x="138" y="80" fill="#4f46e5">HTTP /graphql</text>
+  <text x="138" y="94" fill="#4f46e5">query, mutation</text>
+  <line x1="250" y1="64" x2="250" y2="118" stroke="#4f46e5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+  <text x="258" y="80" fill="#4f46e5">WebSocket</text>
+  <text x="258" y="94" fill="#4f46e5">/subscriptions</text>
+  <rect x="30" y="120" width="300" height="116" rx="8" fill="#fff4d6" stroke="#c28a00"/>
+  <text x="180" y="142" text-anchor="middle" font-weight="600">GraphQL-сервер :4000</text>
+  <text x="180" y="162" text-anchor="middle" fill="#555">одна схема · резолверы · DataLoader</text>
+  <text x="180" y="179" text-anchor="middle" fill="#555">лимиты глубины, сложности и частоты</text>
+  <text x="180" y="196" text-anchor="middle" fill="#555">подписки graphql-ws + подписки на события</text>
+  <text x="180" y="213" text-anchor="middle" fill="#555">каталоги: страны · сериалы · университеты</text>
+  <text x="180" y="229" text-anchor="middle" fill="#555">метрики и трассы</text>
+  <line x1="180" y1="236" x2="180" y2="262" stroke="#4f46e5" marker-end="url(#a)"/>
+  <text x="188" y="254" fill="#4f46e5">SQL (node:sqlite)</text>
+  <rect x="30" y="264" width="300" height="50" rx="8" fill="#f3f4f8" stroke="#6b7385"/>
+  <text x="180" y="285" text-anchor="middle" font-weight="600">SQLite data/lab5.db</text>
+  <text x="180" y="303" text-anchor="middle" fill="#555">индексы + FTS5 + WAL</text>
+  <text x="520" y="104" text-anchor="middle" fill="#555" font-size="11">сбор данных</text>
+  <line x1="330" y1="150" x2="426" y2="138" stroke="#8a8f9e" stroke-dasharray="4 4" marker-end="url(#b)"/>
+  <line x1="330" y1="176" x2="426" y2="204" stroke="#8a8f9e" stroke-dasharray="4 4" marker-end="url(#b)"/>
+  <line x1="330" y1="202" x2="426" y2="262" stroke="#8a8f9e" stroke-dasharray="4 4" marker-end="url(#b)"/>
+  <rect x="430" y="114" width="185" height="48" rx="8" fill="#e6f4ff" stroke="#2a7bc0"/>
+  <text x="522" y="134" text-anchor="middle" font-weight="600">World Bank API</text>
+  <text x="522" y="151" text-anchor="middle" fill="#555">217 стран + показатели</text>
+  <rect x="430" y="182" width="185" height="48" rx="8" fill="#f3e8ff" stroke="#8a46c8"/>
+  <text x="522" y="202" text-anchor="middle" font-weight="600">TVMaze API</text>
+  <text x="522" y="219" text-anchor="middle" fill="#555">≈ 11 700 сериалов</text>
+  <rect x="430" y="250" width="185" height="48" rx="8" fill="#e8f8ee" stroke="#2c9a5d"/>
+  <text x="522" y="270" text-anchor="middle" font-weight="600">Hipolabs API</text>
+  <text x="522" y="287" text-anchor="middle" fill="#555">≈ 10 250 университетов</text>
+  <text x="320" y="336" text-anchor="middle" fill="#555" font-size="11">сбор из API: fetchJson — повторы, таймауты, Retry-After, circuit breaker</text>
+  <text x="320" y="356" text-anchor="middle" fill="#555" font-size="11">наблюдаемость: /metrics → Prometheus → Grafana · OTLP-трассы → Jaeger</text>
+  <text x="320" y="376" text-anchor="middle" fill="#555" font-size="11">все каталоги живут в одном процессе и одной базе</text>
+</svg>
+<div class="caption">Рисунок 1 — Общая схема: клиент, GraphQL-сервер, база данных и внешние источники</div>
+</div>
+
+<h3>Как проходит один запрос</h3>
+<ol>
+  <li>Клиент отправляет GraphQL-запрос на <code>/graphql</code>. В режиме разработки Vite перенаправляет его на сервер (порт 4000).</li>
+  <li>Сервер проверяет лимиты: частоту запросов, число одновременных запросов, глубину и «стоимость» запроса.</li>
+  <li>Дальше выполняется план выполнения GraphQL: резолверы читают данные из SQLite. Если для списка сериалов нужно поле страны, DataLoader собирает все коды стран в один SQL-запрос.</li>
+  <li>Например, для «сериалы + страна + число университетов»: сначала читаются сериалы из таблицы <code>shows</code>, затем по кодам стран — записи из <code>countries</code>, затем по тем же кодам — количество записей в <code>universities</code>.</li>
+  <li>Сервер возвращает ответ клиенту. В заголовке <code>x-trace-id</code> он передаёт идентификатор трассы, в <code>x-query-complexity</code> — вычисленную сложность запроса.</li>
+</ol>
+
+<h3>Как связаны данные</h3>
+<p>Схема — <b>одна</b>. Тип <code>Country</code> объединяет поля, которые физически лежат в трёх разных таблицах:</p>
+<pre>
+type Country {
+  code: ID!  name: String!  region: Region!  indicators: Indicators! ...   # таблица countries (World Bank)
+  shows(...): ShowPage!  showCount: Int!  topGenres(...): [FacetValue!]!   # таблица shows      (TVMaze)
+  universities(...): UniversityPage!  universityCount: Int!                # таблица universities (Hipolabs)
+}
+</pre>
+<p>Сериал и университет ссылаются на страну только кодом (<code>{ code: "US" }</code>), а резолвер поля <code>country</code> сам достаёт запись страны из таблицы стран. Поэтому клиенту не нужно знать, откуда пришло каждое поле: он видит один тип <code>Country</code> со всеми полями сразу.</p>
+<p>Приложение запускается как <b>один процесс</b> и хранит данные в <b>одной базе</b> <code>server/data/lab5.db</code>. Внутри базы у каждого каталога свои таблицы (<code>countries</code>, <code>shows</code>, <code>universities</code>, отзывы, избранное), поэтому данные не смешиваются, а связи между каталогами выполняются обычным SQL-запросом без сетевых вызовов.</p>
+
+<!-- ===================== 5 ===================== -->
+<h2>5. Источники данных и их сбор</h2>
+<table>
+  <tr><th>Источник</th><th>Что берём</th><th>Объём</th><th>Особенности</th></tr>
+  <tr><td><b>World Bank API</b><br><code>api.worldbank.org/v2</code></td><td>Справочник стран (регион, уровень дохода, столица, координаты) + 5 показателей: население, ВВП на душу, продолжительность жизни, доля интернет-пользователей, площадь</td><td>217 стран</td><td>6 запросов; показатели грузятся параллельно. Если какой-то показатель не загрузился, остальные данные всё равно сохраняются с предупреждением.</td></tr>
+  <tr><td><b>TVMaze API</b><br><code>api.tvmaze.com</code></td><td>Сериалы: жанры, рейтинг, статус, канал, страна, расписание, описание, постер</td><td>≈ 11 700</td><td>50 страниц по 250 записей. У API ограничение 20 запросов за 10 секунд, поэтому работают 2 потока, не чаще 1 запроса в секунду на поток. Сбор занимает ≈ 25 секунд.</td></tr>
+  <tr><td><b>Hipolabs Universities</b><br><code>universities.hipolabs.com</code></td><td>Университеты: страна, штат/провинция, домены, сайты</td><td>≈ 10 250</td><td>Один большой ответ (~2 МБ). Своих идентификаторов у источника нет, поэтому id — это хэш «страна + название» (стабилен между пересборками).</td></tr>
+</table>
+
+<h3>Как работает автоматический сбор</h3>
+<ul>
+  <li><b>При запуске сервера</b>: если таблица пустая, данные устарели или прошлый сбор упал — сбор запускается сам, в фоне. Сервер при этом уже отвечает на запросы.</li>
+  <li><b>По расписанию</b>: раз в 12 часов (переменная окружения <code>SYNC_INTERVAL_MIN</code>).</li>
+  <li><b>Вручную</b>: мутации <code>resyncCountries</code>, <code>resyncShows</code>, <code>resyncUniversities</code> (кнопки на вкладке «Мониторинг») или команда <code>npm run collect</code>.</li>
+  <li>Два сбора одного источника одновременно не запускаются.</li>
+  <li>Состояние сбора (статус, количество записей, время, ошибка) хранится в таблице <code>sync_state</code> и доступно через GraphQL (<code>dataSources</code>). Прогресс сбора приходит клиенту по подписке <code>syncProgress</code>.</li>
+</ul>
+<p>Все запросы к источникам идут через общую функцию <code>fetchJson</code>: таймаут, до 4–5 повторов с растущей паузой (500 мс → 1 с → 2 с …), учёт заголовка <code>Retry-After</code> и circuit breaker.</p>
+
+<!-- ===================== 6 ===================== -->
+<h2 class="page-break">6. GraphQL-схема</h2>
+<p>Схема лежит в одном файле — <code>server/src/schema/schema.graphql</code>. Она собирается в исполняемую схему вместе с резолверами (<code>@graphql-tools/schema</code>) и обслуживается сервером Apollo. Отдельных файлов на каждый каталог и общих директив не требуется: типы описаны один раз.</p>
+
+<h3>Основные типы</h3>
+<table>
+  <tr><th>Тип</th><th>Каталог</th><th>Важные поля</th></tr>
+  <tr><td><code>Country</code></td><td>страны + сериалы + университеты</td><td>code, name, capital, region, incomeLevel, indicators, similarCountries, shows, showCount, topGenres, universities, universityCount</td></tr>
+  <tr><td><code>Region</code>, <code>IncomeLevel</code></td><td>страны</td><td>name, countryCount, totalPopulation, countries(…)</td></tr>
+  <tr><td><code>Show</code></td><td>сериалы</td><td>name, genres, rating, year, status, network, country, isFavorite, reviews(…), reviewStats, similar</td></tr>
+  <tr><td><code>Review</code></td><td>сериалы</td><td>author, text, score, createdAt, show</td></tr>
+  <tr><td><code>University</code></td><td>университеты</td><td>name, countryCode, stateProvince, domains, webPages, domainZone, country, sameCountry</td></tr>
+  <tr><td><code>ServiceStatus</code>, <code>DataSource</code></td><td>сервер</td><td>операции, ошибки, задержка, процент попаданий в кэш, состояние источника данных</td></tr>
+</table>
+
+<h3>Корневые операции</h3>
+<table>
+  <tr><th>Вид</th><th>Поля</th></tr>
+  <tr><td>Query</td><td><code>shows</code>, <code>show</code>, <code>showFacets</code>, <code>latestReviews</code>, <code>countries</code>, <code>country</code>, <code>regions</code>, <code>incomeLevels</code>, <code>universities</code>, <code>university</code>, <code>universityFacets</code>, <code>serviceStatus</code>, <code>dataSources</code></td></tr>
+  <tr><td>Mutation</td><td><code>addReview</code>, <code>deleteReview</code>, <code>toggleFavorite</code>, <code>resyncCountries</code>, <code>resyncShows</code>, <code>resyncUniversities</code></td></tr>
+  <tr><td>Subscription</td><td><code>reviewAdded(showId)</code>, <code>syncProgress</code></td></tr>
+</table>
+<div class="note"><b>Подписки работают на том же сервере.</b> Клиент подключается по WebSocket (<code>graphql-ws</code>) к <code>ws://localhost:4000/subscriptions</code>. Схема у запросов и подписок одна и та же, поэтому тип <code>Review</code> и <code>SyncProgress</code> описан в общем файле схемы.</div>
+
+<!-- ===================== 7 ===================== -->
+<h2>7. Типы операций и вложенность</h2>
+<h3>Запрос с несколькими уровнями вложенности (через все три каталога)</h3>
+<pre>
+query {
+  shows(search: "doctor", filter: { minRating: 7, genres: ["Drama"] },
+        sort: { field: RATING, direction: DESC }, pageSize: 3) {
+    pageInfo { totalCount totalPages hasNextPage }
+    items {
+      name rating genres
+      country {                              # → таблица стран
+        name  region { name }  indicators { population gdpPerCapita }
+        universityCount                      # → таблица университетов
+        universities(pageSize: 2) {
+          items {
+            name
+            country { showCount }            # → снова таблица сериалов
+          }
+        }
+      }
+    }
+  }
+}
+</pre>
+<h3>Мутации</h3>
+<pre>
+mutation {
+  addReview(input: { showId: "118", author: "Даша", text: "Отличный сериал", score: 9 }) {
+    id score
+    show { name reviewStats { count averageScore } }
+  }
+  toggleFavorite(showId: "118") { name isFavorite }
+}
+</pre>
+<p>Входные данные проверяются на сервере: имя 2–60 символов, текст 3–2000, оценка 1–10, сериал должен существовать. При ошибке возвращается код <code>BAD_USER_INPUT</code> или <code>NOT_FOUND</code>.</p>
+<h3>Подписка</h3>
+<pre>
+subscription { reviewAdded(showId: "118") { author score text show { name } } }
+</pre>
+<p>Когда кто-то добавляет отзыв, сервер сам присылает его всем подписанным клиентам — новый отзыв появляется в открытой карточке сериала без перезагрузки. Подписка на <code>syncProgress</code> показывает прогресс сбора данных по всем трём источникам.</p>
+
+<h3>Динамическое формирование запросов</h3>
+<ul>
+  <li><b>Выбор полей.</b> На странице «Сериалы» в меню «Поля запроса» отмечаются нужные колонки. Функция <code>buildShowsQuery</code> собирает текст запроса только из отмеченных полей. Если поле «Страна и регион» выключено, сервер вообще не выполняет резолвер страны.</li>
+  <li><b>Директивы <code>@include(if: $var)</code>.</b> На странице «Страны» галочки «Сериалы» и «Университеты» включают или выключают вложенные поля.</li>
+  <li><b>Переменные и фрагменты.</b> Все фильтры передаются переменными; общие части (<code>PageInfoFields</code>, <code>ReviewFields</code>, <code>IndicatorFields</code>) вынесены во фрагменты.</li>
+  <li><b>Многошаговые запросы.</b> Фильтр университетов по региону мира: сначала запросом <code>countries</code> берутся коды стран региона, затем эти коды передаются в фильтр <code>universities</code>.</li>
+  <li>Под каждым списком есть блок <b>«GraphQL-запрос»</b>: он показывает текущий текст запроса, переменные, время выполнения, сложность и ссылку на трассу.</li>
+</ul>
+
+<!-- ===================== 8 ===================== -->
+<h2 class="page-break">8. Фильтрация, сортировка, поиск, пагинация</h2>
+<table>
+  <tr><th>Возможность</th><th>Сериалы</th><th>Университеты</th><th>Страны</th></tr>
+  <tr><td>Поиск</td><td>название, описание, жанры, канал</td><td>название, страна, штат, домены</td><td>название, столица, регион</td></tr>
+  <tr><td>Фильтры</td><td>жанры, статус, тип, язык, страны, ТВ/стриминг, рейтинг от/до, год от/до, только избранное</td><td>страны, регион мира, доменная зона, наличие штата</td><td>регион, уровень дохода, население, ВВП на душу, продолжительность жизни</td></tr>
+  <tr><td>Сортировка</td><td>популярность, рейтинг, дата премьеры, название, длительность</td><td>название, страна, домен</td><td>название, население, ВВП, продолжительность жизни, площадь, интернет</td></tr>
+</table>
+<ul>
+  <li><b>Поиск</b> — полнотекстовый индекс SQLite <b>FTS5</b>. Каждое слово ищется по началу («doc» найдёт «Doctor»), несколько слов объединяются через «И».</li>
+  <li><b>Фильтры</b> собираются в SQL динамически классом <code>WhereBuilder</code>, только с параметрами (без подстановки строк — защита от SQL-инъекций).</li>
+  <li><b>Сортировка</b> в обе стороны; пустые значения всегда в конце.</li>
+  <li><b>Пагинация</b> — номер страницы и размер (1–100). В ответе есть <code>pageInfo</code>: общее количество, число страниц, есть ли следующая/предыдущая. Вложенные списки (отзывы сериала, сериалы и университеты страны) пагинируются отдельно.</li>
+  <li><b>Фасеты</b> (<code>showFacets</code>, <code>universityFacets</code>, <code>regions</code>) возвращают возможные значения фильтров с количеством записей — из них строятся кнопки-фильтры в интерфейсе.</li>
+</ul>
+
+<!-- ===================== 9 ===================== -->
+<h2>9. Производительность</h2>
+<table>
+  <tr><th style="width:28%">Приём</th><th>Что даёт</th></tr>
+  <tr><td>SQLite + индексы + WAL</td><td>Все данные хранятся локально; индексы по полям фильтрации и сортировки; режим WAL позволяет читать во время записи.</td></tr>
+  <tr><td>Полнотекстовый индекс FTS5</td><td>Поиск по 11 700 сериалам за миллисекунды вместо перебора <code>LIKE '%…%'</code>.</td></tr>
+  <tr><td>DataLoader</td><td>Решает «проблему N+1»: при списке из 100 сериалов счётчики отзывов, избранное, страны и т. п. загружаются одним SQL-запросом <code>IN (…)</code>, а не сотней запросов.</td></tr>
+  <tr><td>LRU-кэш запросов</td><td>Результаты списков, фасетов и агрегатов кэшируются на 1–5 минут и сбрасываются после пересборки данных или изменения избранного.</td></tr>
+  <tr><td>Кэш Apollo Client</td><td>Повторные переходы на уже открытые страницы и карточки не делают запрос к серверу; сущности нормализуются по ключу (<code>Country</code> — по <code>code</code>).</td></tr>
+  <tr><td>Отбор полей</td><td>Клиент запрашивает только нужные поля, поэтому лишние резолверы не выполняются и лишние таблицы не читаются.</td></tr>
+</table>
+<p>Замер: 400 запросов «сериалы + страна + регион + число университетов» (в каждом ответе участвуют все три каталога) при 40 параллельных — <b>≈ 260 запросов в секунду</b>, медианная задержка ≈ 100 мс, все ответы 200.</p>
+
+<!-- ===================== 10 ===================== -->
+<h2>10. Отказоустойчивость</h2>
+<h3>Если недоступен внешний источник (TVMaze, World Bank, Hipolabs)</h3>
+<ul>
+  <li>Запрос повторяется несколько раз с растущей паузой; учитывается <code>Retry-After</code> при ответе 429.</li>
+  <li>После серии ошибок срабатывает circuit breaker, и источник временно не опрашивается.</li>
+  <li>Если сбор не удался, <b>старые данные остаются в базе</b>, и сервер продолжает их отдавать. В мониторинге источник получает статус FAILED с текстом ошибки.</li>
+  <li>Частичный сбор (например, упали 3 страницы из 50) засчитывается с предупреждением.</li>
+</ul>
+<h3>Если упал сам процесс</h3>
+<ul>
+  <li>Данные не теряются: они лежат в <code>server/data/lab5.db</code>, а состояние сбора — в таблице <code>sync_state</code>.</li>
+  <li>После перезапуска сервер сразу отвечает на запросы на ранее собранных данных и (если данные устарели) запускает сбор в фоне.</li>
+  <li><code>GET /health</code> показывает состояние сервера и каждого источника данных.</li>
+</ul>
+<h3>На клиенте и при остановке</h3>
+<ul>
+  <li><code>errorPolicy: 'all'</code> — показываются и данные, и ошибки; <code>RetryLink</code> повторяет запросы на чтение при сетевых сбоях; подписки сами переподключаются.</li>
+  <li>Корректная остановка (graceful shutdown): по Ctrl+C сервер дообрабатывает текущие запросы, закрывает WebSocket и базу данных.</li>
+</ul>
+
+<!-- ===================== 11 ===================== -->
+<h2 class="page-break">11. Клиентское приложение</h2>
+<table>
+  <tr><th style="width:20%">Вкладка</th><th>Что можно делать</th></tr>
+  <tr><td><b>Сериалы</b></td><td>Поиск, фильтры-кнопки с количеством (жанры, статус, тип, язык), выбор стран с автодополнением, рейтинг, годы, ТВ/стриминг, избранное. Сортировка, размер страницы, выбор полей запроса, звёздочка «в избранное» прямо в таблице.</td></tr>
+  <tr><td><b>Университеты</b></td><td>Поиск, регион мира, страны, доменная зона (.edu, .uk …), наличие штата; галочка подгрузки данных страны из каталога стран.</td></tr>
+  <tr><td><b>Страны</b></td><td>Поиск, регион, уровень дохода, пороги по населению, ВВП и продолжительности жизни; таблица показателей; включение вложенных данных о сериалах и университетах.</td></tr>
+  <tr><td><b>Мониторинг</b></td><td>Карточка сервера и трёх источников данных, пересборка данных с прогресс-баром (подписка), «слишком сложный запрос», «200 запросов», журнал операций, последние отзывы, ссылки на Jaeger, Prometheus, Grafana.</td></tr>
+</table>
+<p><b>Карточки.</b> Щелчок по строке открывает карточку сериала, страны или университета. Из карточки можно перейти по связи в другую карточку (кнопка «←» возвращает назад):</p>
+<ul>
+  <li><b>Сериал</b>: описание, канал, расписание, похожие сериалы, данные страны и её университеты, отзывы с пагинацией, форма добавления отзыва, удаление, избранное, уведомление о новых отзывах по подписке.</li>
+  <li><b>Страна</b>: показатели World Bank, похожие страны, популярные жанры, сериалы страны и университеты страны — у каждого списка своя пагинация, у университетов свой поиск.</li>
+  <li><b>Университет</b>: домены, сайты, данные страны, лучшие сериалы страны, другие университеты страны.</li>
+</ul>
+<p>Технологии: React 19, Apollo Client 4 (кэш, <code>RetryLink</code>, разделение HTTP/WebSocket), <code>graphql-ws</code>, Vite. Поддерживаются светлая и тёмная темы.</p>
+
+<!-- ===================== 14 ===================== -->
+<h2>12. Установка и запуск</h2>
+<h3>Требования</h3>
+<ul>
+  <li><b>Node.js 24</b> или новее (используется встроенный модуль <code>node:sqlite</code>).</li>
+  <li>Доступ в интернет для первого сбора данных.</li>
+  <li>Docker — только для мониторинга (Jaeger, Prometheus, Grafana) и запуска в контейнерах. Без Docker приложение работает полностью.</li>
+</ul>
+<h3>Обычный запуск</h3>
+<pre>
+cd lab5
+npm install          # установка зависимостей всех частей проекта
+npm run dev          # GraphQL-сервер + клиент
+</pre>
+<p>Открыть <b>http://localhost:5173</b>. При первом запуске данные собираются примерно за 30 секунд (прогресс виден на вкладке «Мониторинг»). Чтобы собрать данные заранее: <code>npm run collect</code>. Только сервер, без клиента: <code>npm run backend</code>.</p>
+<h3>Мониторинг</h3>
+<pre>
+npm run monitoring:up      # Jaeger :16686, Prometheus :9090, Grafana :3001
+npm run monitoring:down    # остановить
+</pre>
+<h3>Всё в контейнерах</h3>
+<pre>
+docker compose up --build  # клиент http://localhost:8080, сервер :4000
+</pre>
+<h3>Адреса</h3>
+<table>
+  <tr><th>Что</th><th>Адрес</th></tr>
+  <tr><td>Клиент</td><td>http://localhost:5173</td></tr>
+  <tr><td>GraphQL-сервер (Apollo Sandbox для ручных запросов)</td><td>http://localhost:4000/graphql</td></tr>
+  <tr><td>Подписки (graphql-ws)</td><td>ws://localhost:4000/subscriptions</td></tr>
+  <tr><td>Здоровье / метрики</td><td>http://localhost:4000/health, http://localhost:4000/metrics</td></tr>
+  <tr><td>Jaeger / Prometheus / Grafana</td><td>http://localhost:16686 / :9090 / :3001</td></tr>
+</table>
+<h3>Полезные команды</h3>
+<table>
+  <tr><th>Команда</th><th>Назначение</th></tr>
+  <tr><td><code>npm run backend</code></td><td>запустить только сервер (без клиента)</td></tr>
+  <tr><td><code>npm run collect</code></td><td>собрать данные из всех источников</td></tr>
+  <tr><td><code>npm run typecheck</code></td><td>проверка типов TypeScript во всех частях</td></tr>
+  <tr><td><code>npm run build:client</code></td><td>сборка клиента в <code>client/dist</code></td></tr>
+  <tr><td><code>node scripts/loadtest.mjs 1000 200</code></td><td>нагрузочный тест</td></tr>
+</table>
+
+<!-- ===================== 15 ===================== -->
+<h2 class="page-break">11. Сценарий демонстрации</h2>
+<ol>
+  <li><b>Объём данных.</b> Вкладка «Мониторинг»: три источника, ≈ 22 000 записей, время последнего сбора.</li>
+  <li><b>Поиск и фильтры.</b> «Сериалы»: ввести «doctor», выбрать жанр Drama, рейтинг от 7, сортировка по рейтингу, перейти на 2-ю страницу.</li>
+  <li><b>Динамический запрос.</b> В «Поля запроса» выключить и включить «Страна и регион», раскрыть блок «GraphQL-запрос» и показать, как меняется текст запроса.</li>
+  <li><b>Вложенность.</b> Открыть сериал → щёлкнуть страну → университет → назад.</li>
+  <li><b>Мутации и подписка.</b> Открыть один сериал в двух вкладках браузера; в одной оставить отзыв — во второй он появится сам с уведомлением «получено по подписке». Добавить сериал в избранное и включить фильтр «Только избранное».</li>
+  <li><b>@include.</b> «Страны»: снять галочки вложенных данных — колонки пропадут, запрос станет «легче».</li>
+  <li><b>Контроль нагрузки.</b> «Мониторинг» → «Отправить слишком сложный запрос» (ошибка <code>QUERY_TOO_COMPLEX</code>); в терминале <code>node scripts/loadtest.mjs 1000 200</code> (ответы 429).</li>
+  <li><b>Трассировка.</b> В журнале операций нажать на traceId → в Jaeger видно шаги запроса, включая SQL-выборки и резолверы.</li>
+  <li><b>Метрики.</b> Grafana → дашборд «Lab5 GraphQL»: графики меняются после нагрузочного теста.</li>
+  <li><b>Отказоустойчивость источника.</b> Отключить доступ в интернет и нажать «Пересобрать данные» у сериалов → источник помечается FAILED с текстом ошибки, а все списки продолжают работать на ранее собранных данных. Восстановить сеть и пересобрать — статус снова OK.</li>
+  <li><b>Сбор по требованию.</b> «Мониторинг» → «Пересобрать данные» у сериалов: прогресс 0/50 → 50/50 идёт по подписке <code>syncProgress</code>.</li>
+</ol>
+
+<!-- ===================== 16 ===================== -->
+<h2>12. Структура проекта</h2>
+<pre>
+lab5/
+├─ shared/                      общий код
+│  └─ src/
+│     ├─ SyncTracker.ts         автоматический сбор данных и его состояние
+│     ├─ fetchJson.ts           загрузка из внешних API: таймаут, повторы
+│     ├─ CircuitBreaker.ts      предохранитель
+│     ├─ ServiceMetrics.ts      метрики Prometheus
+│     ├─ metricsPlugin.ts       учёт каждой GraphQL-операции
+│     ├─ tracing.ts             OpenTelemetry
+│     ├─ QueryCache.ts          LRU-кэш   ·  WhereBuilder.ts  динамический WHERE
+│     ├─ database.ts            SQLite, транзакции, FTS-запросы
+│     └─ pagination.ts, logger.ts, mapWithConcurrency.ts, buildServiceStatus.ts
+├─ server/src/
+│  ├─ schema/schema.graphql     единая схема: Query, Mutation, Subscription и все типы
+│  ├─ createApplication.ts      один процесс, одна БД, три каталога
+│  ├─ context.ts                DataLoader-ы на каждый запрос
+│  ├─ resolvers.ts              сборка резолверов всех каталогов
+│  ├─ modules/
+│  │  ├─ countries/     World Bank: collectCountries, CountryRepository, resolvers, types
+│  │  ├─ shows/         TVMaze: collectShows, ShowRepository, resolvers, EventQueueIterator
+│  │  └─ universities/  Hipolabs: collectUniversities, UniversityRepository, resolvers
+│  ├─ complexityPlugin.ts       лимит сложности запроса
+│  ├─ loadControl.ts            rate limit и лимит одновременных запросов
+│  ├─ collect.ts                ручной сбор данных (npm run collect)
+│  ├─ server.ts                 Apollo Server + Express + WebSocket + /health + /metrics
+│  └─ main.ts                   точка входа (сначала трассировка, затем сервер)
+├─ client/src/
+│  ├─ apollo.ts      Apollo Client: HTTP + WebSocket, повторы, журнал трасс
+│  ├─ graphql/       запросы, мутации, подписки, построитель динамического запроса
+│  ├─ pages/         Сериалы, Университеты, Страны, Мониторинг, карточки
+│  └─ components/    пагинация, фильтры, автодополнение, инспектор запроса…
+├─ monitoring/       Prometheus и Grafana (источник данных + дашборд)
+├─ scripts/loadtest.mjs
+├─ docker-compose.yml             сервер, клиент и стек наблюдаемости
+├─ docker-compose.monitoring.yml  только мониторинг
+└─ Dockerfile, README.md
+</pre>
+<p>Каждый каталог устроен одинаково: <b>collect</b> загружает данные из API → <b>Repository</b> хранит их в SQLite и выполняет поиск/фильтры → <b>resolvers</b> отвечают на GraphQL-запросы. Сверху всё это объединяют <code>resolvers.ts</code> и <code>server.ts</code>, а <code>main.ts</code> сначала включает трассировку, затем запускает сервер.</p>
+
+<!-- ===================== 17 ===================== -->
+<h2>11. Результаты проверки</h2>
+<table>
+  <tr><th>Проверка</th><th>Результат</th></tr>
+  <tr><td>Проверка типов TypeScript (все части)</td><td>без ошибок</td></tr>
+  <tr><td>Сборка клиента</td><td>успешно (616 модулей, ≈ 494 КБ JS, 150 КБ gzip)</td></tr>
+  <tr><td>Сбор данных</td><td>217 + 11 719 + 10 258 = <b>22 194</b> записи</td></tr>
+  <tr><td>Запрос через 3 каталога, 4–5 уровней вложенности</td><td>корректный ответ, сложность 26</td></tr>
+  <tr><td>Мутации <code>addReview</code>, <code>toggleFavorite</code>, <code>deleteReview</code></td><td>работают, данные обновляются</td></tr>
+  <tr><td>Подписка <code>reviewAdded</code> по WebSocket</td><td>событие приходит</td></tr>
+  <tr><td>Слишком сложный / слишком глубокий запрос / pageSize=500</td><td>отклоняются с понятной ошибкой (<code>QUERY_TOO_COMPLEX</code>, <code>GRAPHQL_VALIDATION_FAILED</code>, <code>BAD_USER_INPUT</code>)</td></tr>
+  <tr><td>Нагрузка 400 запросов, 40 параллельно</td><td>все 200, ≈ 260 запросов/с, p50 ≈ 100 мс</td></tr>
+  <tr><td>Нагрузка 1000 запросов, 200 параллельно</td><td>600 × 200, 400 × 429 — лимит частоты работает</td></tr>
+  <tr><td><code>/health</code> и <code>/metrics</code></td><td>отвечают, состояние трёх источников и метрики видны</td></tr>
+  <tr><td>Трассировка</td><td>одна трасса на запрос, шаги резолверов и SQL видны в Jaeger</td></tr>
+  <tr><td>Prometheus / Grafana</td><td>цель доступна, дашборд «Lab5 GraphQL» загружается</td></tr>
+</table>
+
+<!-- ===================== 18 ===================== -->
+<h2 class="page-break">12. Вопросы на защите</h2>
+<dl class="qa">
+  <dt>Чем GraphQL отличается от REST?</dt>
+  <dd>В REST много адресов, и каждый отдаёт фиксированный набор данных. В GraphQL один адрес, и клиент сам указывает нужные поля, включая связанные объекты. Нет лишних данных и нет нескольких запросов подряд за связанными объектами.</dd>
+
+  <dt>Как связаны сериалы, страны и университеты, если это разные источники?</dt>
+  <dd>Связь идёт по коду страны. У сериала TVMaze есть код страны канала, у университета Hipolabs — код страны. Резолвер поля <code>country</code> берёт этот код и достаёт запись из таблицы стран (World Bank). Наружу это выглядит как один тип <code>Country</code> со всеми полями.</dd>
+
+  <dt>Почему всё в одном процессе и одной базе?</dt>
+  <dd>Данные маленькие (≈ 22 000 записей), а связи между каталогами нужны в каждом втором запросе. Один процесс и одна база дают простой запуск, отсутствие сетевых вызовов между частями приложения и один экземпляр схемы. Внутри базы каталоги разделены таблицами, поэтому при необходимости данные можно вынести в отдельные сервисы без изменения схемы.</dd>
+
+  <dt>Что такое резолвер и где он здесь используется?</dt>
+  <dd>Резолвер — функция, которая вычисляет значение поля. Например, <code>Country.showCount</code> считает количество сериалов по коду страны, <code>Show.country</code> достаёт страну из таблицы стран, <code>Show.reviewStats</code> — агрегат по отзывам.</dd>
+
+  <dt>Что такое проблема N+1 и как она решена?</dt>
+  <dd>Если для списка из N сериалов для каждого отдельно запрашивать, например, число отзывов, получится 1 + N запросов к базе. DataLoader собирает все такие обращения за один «такт» и делает один запрос <code>WHERE show_id IN (…)</code>.</dd>
+
+  <dt>Как работают подписки?</dt>
+  <dd>Клиент открывает WebSocket-соединение по протоколу graphql-ws на <code>/subscriptions</code> того же сервера. Мутация <code>addReview</code> отправляет событие во внутреннюю шину (<code>EventEmitter</code>), подписка <code>reviewAdded</code> читает её через асинхронный итератор и присылает событие всем подписчикам. <code>syncProgress</code> так же транслирует прогресс сбора данных.</dd>
+
+  <dt>А если недоступен внешний API?</dt>
+  <dd>Будут повторы с паузой, затем сбор пометится как FAILED, но сервер продолжит отдавать данные, сохранённые в SQLite при прошлом сборе.</dd>
+
+  <dt>Как защищаетесь от «тяжёлых» запросов?</dt>
+  <dd>Лимит глубины (10), лимит сложности (10 000, с учётом размера страниц), максимум 100 элементов на страницу, rate limit 600 запросов в минуту и максимум 100 одновременных запросов.</dd>
+
+  <dt>Что такое трасса и как её найти?</dt>
+  <dd>Это дерево шагов обработки одного запроса с длительностями: HTTP, резолверы, SQL, внешние вызовы. Сервер возвращает <code>x-trace-id</code>; по нему трасса открывается в Jaeger (ссылка есть в клиенте).</dd>
+
+  <dt>Где здесь «динамическое формирование»?</dt>
+  <dd>Текст запроса списка сериалов строится в браузере из выбранных полей (<code>buildShowsQuery</code>); директивы <code>@include</code> по переменным; фильтры передаются переменными; фильтр университетов по региону выполняется в два шага.</dd>
+
+  <dt>Как устроен поиск?</dt>
+  <dd>Через полнотекстовый индекс SQLite FTS5. Запрос пользователя разбивается на слова, каждое ищется по началу слова, условия объединяются через AND.</dd>
+
+  <dt>Почему SQLite, а не PostgreSQL?</dt>
+  <dd>SQLite встроен в Node.js 24, не требует отдельного сервера, быстро работает на чтение и поддерживает полнотекстовый поиск. Для лабораторной этого достаточно, а запуск проекта проще. При переходе на PostgreSQL меняются только <code>Repository</code>-классы.</dd>
+</dl>
+
+</body>
+</html>
